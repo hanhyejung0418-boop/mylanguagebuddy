@@ -253,6 +253,11 @@ async function sendMessage() {
   try {
     const reply = await callClaude(state.messages.map(m=>({role:m.role,content:m.content})), buildSystem(char,state.userName,state.memory));
     state.messages.push({role:'assistant',content:reply});
+   state.messages.push({role:'assistant',content:reply});
+
+   //AI 음성 재생 추가
+   speak(reply);
+   
     if(text.length>10) state.memory.topics=[...new Set([...state.memory.topics,text.slice(0,60)])].slice(-5);
   } catch(e) {
     state.messages.push({role:'assistant',content:"Hmm, lost connection for a sec! Try again? 😅"});
@@ -403,6 +408,14 @@ function attachListeners() {
   const send=document.getElementById('send-btn'); if(send) send.addEventListener('click',sendMessage);
   const end=document.getElementById('end-btn'); if(end) end.addEventListener('click',endCall);
   const hb=document.getElementById('home-btn'); if(hb) hb.addEventListener('click',goHome);
+}
+
+ function speak(text) {
+  if(!('speechSynthesis' in window)) return; // 브라우저 지원 확인
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';  // 영어
+  utter.rate = 1;         // 속도 조절 가능
+  window.speechSynthesis.speak(utter);
 }
 
 render();
