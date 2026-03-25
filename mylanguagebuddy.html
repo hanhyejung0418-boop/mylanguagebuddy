@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pal — Your English Friend</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0e0c13;
+    --surface: #17141f;
+    --surface2: #1f1a2e;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0ecff;
+    --muted: #8a82a0;
+    --accent-a: #b06aff;
+    --accent-b: #ff6ac2;
+    --accent-c: #6af0ff;
+    --green: #5effa0;
+    --red: #ff5f6d;
+    --card-radius: 24px;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #root {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+    animation: blobFloat 12s ease-in-out infinite alternate;
+  }
+  .blob-1 { width: 340px; height: 340px; background: var(--accent-a); top: -80px; left: -80px; animation-duration: 14s; }
+  .blob-2 { width: 280px; height: 280px; background: var(--accent-b); bottom: 40px; right: -60px; animation-duration: 10s; animation-delay: -5s; }
+  .blob-3 { width: 200px; height: 200px; background: var(--accent-c); top: 50%; left: 50%; animation-duration: 18s; animation-delay: -8s; }
+  @keyframes blobFloat {
+    from { transform: translate(0,0) scale(1); }
+    to { transform: translate(30px,20px) scale(1.1); }
+  }
+  .screen {
+    position: relative; z-index: 1; flex: 1;
+    display: flex; flex-direction: column;
+    padding: 28px 24px 32px;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(16px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .logo {
+    font-family:'Instrument Serif',serif; font-size:44px;
+    background:linear-gradient(135deg,var(--accent-a),var(--accent-b));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    letter-spacing:-1px;
+  }
+  .tagline { color:var(--muted); font-size:14px; margin-top:6px; font-weight:300; }
+  .onboarding-header { text-align:center; margin-bottom:36px; padding-top:20px; }
+  .section-label {
+    font-size:11px; letter-spacing:1.8px; text-transform:uppercase;
+    color:var(--muted); margin-bottom:14px; font-weight:500;
+  }
+  .character-grid { display:flex; flex-direction:column; gap:12px; margin-bottom:28px; }
+  .character-card {
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:var(--card-radius); padding:18px 20px;
+    cursor:pointer; transition:all 0.25s ease;
+    display:flex; align-items:center; gap:16px;
+  }
+  .character-card:hover { border-color:var(--accent-a); background:var(--surface2); transform:translateY(-2px); }
+  .character-card.selected {
+    border-color:var(--accent-a); background:var(--surface2);
+    box-shadow:0 0 0 1px var(--accent-a),0 8px 32px rgba(176,106,255,0.15);
+  }
+  .char-avatar { width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0; }
+  .char-info h3 { font-size:15px;font-weight:600;margin-bottom:3px; }
+  .char-info p { font-size:12.5px;color:var(--muted);line-height:1.4; }
+  .char-badge { margin-left:auto;font-size:10.5px;padding:3px 10px;border-radius:20px;background:rgba(176,106,255,0.15);color:var(--accent-a);white-space:nowrap;flex-shrink:0; }
+  .input-group { margin-bottom:28px; }
+  .input-group label { display:block;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:500; }
+  .input-group input {
+    width:100%; background:var(--surface); border:1.5px solid var(--border);
+    border-radius:14px; padding:14px 18px;
+    font-family:'DM Sans',sans-serif; font-size:15px; color:var(--text);
+    outline:none; transition:border-color 0.2s;
+  }
+  .input-group input:focus { border-color:var(--accent-a); }
+  .input-group input::placeholder { color:var(--muted); }
+  .btn-primary {
+    width:100%; background:linear-gradient(135deg,var(--accent-a),var(--accent-b));
+    color:white; border:none; border-radius:16px; padding:16px;
+    font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600;
+    cursor:pointer; transition:opacity 0.2s,transform 0.15s; letter-spacing:0.3px;
+  }
+  .btn-primary:hover:not(:disabled) { opacity:0.92; transform:translateY(-1px); }
+  .btn-primary:disabled { opacity:0.4; cursor:not-allowed; }
+  .home-top { display:flex;align-items:center;justify-content:space-between;margin-bottom:30px; }
+  .greeting { font-size:13px;color:var(--muted); }
+  .greeting strong { color:var(--text);display:block;font-size:20px;font-weight:600;margin-top:2px; }
+  .streak-pill { display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:13px;color:var(--accent-b);font-weight:500; }
+  .char-hero {
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:28px; padding:24px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    margin-bottom:20px; position:relative; overflow:hidden;
+  }
+  .char-hero::before { content:'';position:absolute;top:0;left:0;right:0;height:100px;background:linear-gradient(180deg,rgba(176,106,255,0.08) 0%,transparent 100%);pointer-events:none; }
+  .hero-avatar { width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;background:var(--surface2);border:2px solid var(--border);margin-bottom:14px;position:relative; }
+  .online-dot { position:absolute;bottom:4px;right:4px;width:14px;height:14px;background:var(--green);border-radius:50%;border:2px solid var(--surface); }
+  .char-hero h2 { font-family:'Instrument Serif',serif;font-size:26px;margin-bottom:4px; }
+  .char-hero .char-meta { font-size:13px;color:var(--muted);margin-bottom:16px; }
+  .daily-message { background:var(--surface2);border-radius:16px;padding:14px 18px;font-size:14px;color:var(--text);line-height:1.5;width:100%;text-align:left;border-left:3px solid var(--accent-a);margin-bottom:6px; }
+  .daily-message span { font-size:11.5px;color:var(--muted);display:block;margin-top:6px; }
+  .call-btn {
+    width:100%; margin-top:18px;
+    background:linear-gradient(135deg,var(--accent-a),var(--accent-b));
+    color:white; border:none; border-radius:16px; padding:17px;
+    font-family:'DM Sans',sans-serif; font-size:16px; font-weight:600;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;
+    transition:all 0.2s; letter-spacing:0.3px;
+    box-shadow:0 8px 24px rgba(176,106,255,0.3);
+  }
+  .call-btn:hover { transform:translateY(-2px);box-shadow:0 12px 32px rgba(176,106,255,0.4); }
+  .memory-chips { display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px; }
+  .chip { background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--muted); }
+  .chip span { color:var(--accent-c);margin-right:4px; }
+  .call-screen { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:50px 24px 48px; }
+  .call-top { text-align:center; }
+  .call-status { font-size:12.5px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:24px; }
+  .call-avatar { width:110px;height:110px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:54px;margin:0 auto 18px;position:relative; }
+  .pulse-ring { position:absolute;border-radius:50%;border:2px solid var(--accent-a);animation:pulse 2s ease-out infinite; }
+  .pulse-ring:nth-child(1) { width:130px;height:130px;animation-delay:0s; }
+  .pulse-ring:nth-child(2) { width:155px;height:155px;animation-delay:0.6s; }
+  .pulse-ring:nth-child(3) { width:180px;height:180px;animation-delay:1.2s; }
+  @keyframes pulse { 0%{opacity:0.6;transform:scale(0.95);} 100%{opacity:0;transform:scale(1.15);} }
+  .call-name { font-family:'Instrument Serif',serif;font-size:32px;margin-bottom:6px; }
+  .call-timer { font-size:14px;color:var(--muted);font-weight:300; }
+  .transcript { width:100%;max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0;scrollbar-width:thin;scrollbar-color:var(--border) transparent; }
+  .msg { max-width:82%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.45;animation:msgIn 0.25s ease; }
+  @keyframes msgIn { from{opacity:0;transform:scale(0.94);}to{opacity:1;transform:scale(1);} }
+  .msg.ai { background:var(--surface2);border-bottom-left-radius:6px;align-self:flex-start; }
+  .msg.user { background:linear-gradient(135deg,var(--accent-a),var(--accent-b));border-bottom-right-radius:6px;align-self:flex-end;color:white; }
+  .msg.thinking { color:var(--muted);font-style:italic; }
+  .text-input-row { width:100%;display:flex;gap:10px;align-items:center; }
+  .text-input-row input { flex:1;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s; }
+  .text-input-row input:focus { border-color:var(--accent-a); }
+  .text-input-row input::placeholder { color:var(--muted); }
+  .icon-btn { width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all 0.2s;flex-shrink:0; }
+  .icon-btn.send { background:linear-gradient(135deg,var(--accent-a),var(--accent-b)); }
+  .icon-btn.send:hover { transform:scale(1.05); }
+  .icon-btn.end { background:var(--red); }
+  .icon-btn.end:hover { transform:scale(1.05);opacity:0.9; }
+  .call-actions { width:100%;display:flex;gap:12px;align-items:center; }
+  .feedback-header { text-align:center;margin-bottom:28px;padding-top:8px; }
+  .feedback-header .icon { font-size:40px;margin-bottom:10px; }
+  .feedback-header h2 { font-family:'Instrument Serif',serif;font-size:26px;margin-bottom:6px; }
+  .feedback-header p { font-size:14px;color:var(--muted); }
+  .feedback-card { background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:18px 20px;margin-bottom:14px; }
+  .feedback-card h4 { font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:500; }
+  .correction-item { margin-bottom:12px; }
+  .correction-item:last-child { margin-bottom:0; }
+  .correction-item .original { font-size:13.5px;color:var(--red);text-decoration:line-through;margin-bottom:4px; }
+  .correction-item .improved { font-size:13.5px;color:var(--green); }
+  .tip-text { font-size:14px;line-height:1.55;color:var(--text); }
+  .session-stats { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px; }
+  .stat-item { background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;text-align:center; }
+  .stat-item .val { font-family:'Instrument Serif',serif;font-size:28px;color:var(--accent-a); }
+  .stat-item .lbl { font-size:11.5px;color:var(--muted);margin-top:2px; }
+  .scroll-area { flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent; }
+  .spinner { display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent-a);border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle; }
+  @keyframes spin { to{transform:rotate(360deg);} }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+<div id="root"></div>
+<script>
+const CHARACTERS = [
+  { id:'kpop', emoji:'🎶', name:'Mia', age:'24', nationality:'Canadian', tagline:'K-pop fan · Energetic · Casual', badge:'Trendy', personality:"energetic, enthusiastic K-pop fan who loves talking about music, idols, and K-dramas. Uses casual language and slang like 'omg', 'lowkey', 'ngl', 'tbh'. Always excited and positive.", opening:"Omg hey! I literally just listened to a new song and I'm obsessed 🎵 How's your day going?", dailyMsg:"Omg I just found a new song that's literally on repeat 🎵 Wanna chat?" },
+  { id:'travel', emoji:'✈️', name:'Leo', age:'28', nationality:'Australian', tagline:'Travel lover · Curious · Adventurous', badge:'Explorer', personality:"adventurous travel lover who has been to 40+ countries. Loves asking questions about culture, food, and local experiences. Curious and enthusiastic. Uses natural, conversational English.", opening:"Hey! Just got back from planning my next trip 🗺️ Do you have any dream destinations? I'd love to hear!", dailyMsg:"Hey, I was just looking at flights 🌍 Got 5 minutes to chat about travel?" },
+  { id:'coach', emoji:'☀️', name:'Jamie', age:'30', nationality:'British', tagline:'Friendly coach · Supportive · Warm', badge:'Supportive', personality:"warm and supportive English conversation partner. Gently encourages natural expression without being teacher-like. Uses casual, friendly British English. Celebrates the user's effort.", opening:"Hey there! Really glad you called 😊 What's been on your mind lately?", dailyMsg:"Hey! Fancy a quick chat? ☀️ Just 5 minutes!" },
+];
+
+let state = { screen:'onboarding', selectedChar:null, userName:'', memory:{topics:[]}, streak:1, messages:[], sessionDuration:0, feedback:null, loading:false, timerInterval:null };
+let inputValue = '';
+
+async function callClaude(messages, system) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, system, messages })
+  });
+  if(!r.ok) throw new Error('API error');
+  const d = await r.json();
+  return d.content.map(b=>b.text||'').join('');
+}
+
+function buildSystem(char, userName, memory) {
+  const mem = memory.topics.length > 0 ? `You remember from past chats: ${memory.topics.join(', ')}.` : '';
+  return `You are ${char.name}, a ${char.nationality} friend aged ${char.age}. Personality: ${char.personality}
+The user's name is ${userName||'friend'}. ${mem}
+RULES: Talk like a real friend, never a teacher. Keep replies SHORT (2-4 sentences). Ask ONE follow-up question per reply. Be warm and genuine. Never say "Let's practice English." If user makes a grammar mistake, naturally use the correct form in your reply without pointing it out. React emotionally and authentically.`;
+}
+
+function startTimer() {
+  state.timerInterval = setInterval(()=>{
+    state.sessionDuration++;
+    const el = document.getElementById('call-timer');
+    if(el) el.textContent = fmt(state.sessionDuration);
+  }, 1000);
+}
+function stopTimer() { if(state.timerInterval) clearInterval(state.timerInterval); }
+function fmt(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+function esc(s='') { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function startCall() {
+  const char = CHARACTERS.find(c=>c.id===state.selectedChar);
+  state.screen='call'; state.messages=[]; state.sessionDuration=0; state.loading=true;
+  render(); startTimer();
+  state.messages=[{role:'assistant',content:char.opening}];
+  state.loading=false; render();
+}
+
+async function sendMessage() {
+  const text = inputValue.trim();
+  if(!text || state.loading) return;
+  inputValue='';
+  const char = CHARACTERS.find(c=>c.id===state.selectedChar);
+  state.messages.push({role:'user',content:text});
+  state.loading=true; render();
+  try {
+    const reply = await callClaude(state.messages.map(m=>({role:m.role,content:m.content})), buildSystem(char,state.userName,state.memory));
+    state.messages.push({role:'assistant',content:reply});
+    if(text.length>10) state.memory.topics=[...new Set([...state.memory.topics,text.slice(0,60)])].slice(-5);
+  } catch(e) {
+    state.messages.push({role:'assistant',content:"Hmm, lost connection for a sec! Try again? 😅"});
+  }
+  state.loading=false; render();
+  setTimeout(()=>{ const t=document.querySelector('.transcript'); if(t) t.scrollTop=t.scrollHeight; },50);
+}
+
+async function endCall() {
+  stopTimer(); state.loading=true; state.screen='feedback'; render();
+  try {
+    const transcript = state.messages.map(m=>`${m.role==='user'?state.userName:'AI'}: ${m.content}`).join('\n');
+    const prompt = `Analyze this conversation and provide feedback. Respond ONLY with valid JSON (no markdown):\n{"corrections":[{"original":"...","improved":"..."}],"tip":"...","highlight":"..."}\n\nConversation:\n${transcript}\n\nRules: max 2 corrections, only real grammar/expression issues, empty array if none needed, keep tip warm and casual.`;
+    const raw = await callClaude([{role:'user',content:prompt}], 'Return ONLY valid JSON. No markdown, no backticks.');
+    state.feedback = JSON.parse(raw.replace(/```json|```/g,'').trim());
+  } catch(e) {
+    state.feedback = { corrections:[], tip:"You did great keeping the conversation going! Consistency is the key to improvement.", highlight:"You kept the conversation flowing naturally!" };
+  }
+  state.loading=false; render();
+}
+
+function goHome() { state.screen='home'; state.messages=[]; state.feedback=null; state.streak++; render(); }
+
+function render() {
+  const root = document.getElementById('root');
+  const el = document.createElement('div');
+  el.className='screen';
+  if(state.screen==='onboarding') el.innerHTML=renderOnboarding();
+  else if(state.screen==='home') el.innerHTML=renderHome();
+  else if(state.screen==='call') el.innerHTML=renderCall();
+  else if(state.screen==='feedback') el.innerHTML=renderFeedback();
+  root.innerHTML=''; root.appendChild(el);
+  attachListeners();
+}
+
+function renderOnboarding() {
+  const chars = CHARACTERS.map(c=>`
+    <div class="character-card ${state.selectedChar===c.id?'selected':''}" data-char="${c.id}">
+      <div class="char-avatar" style="background:rgba(176,106,255,0.12)">${c.emoji}</div>
+      <div class="char-info"><h3>${c.name}, ${c.age}</h3><p>${c.tagline}</p></div>
+      <div class="char-badge">${c.badge}</div>
+    </div>`).join('');
+  return `
+    <div class="onboarding-header"><div class="logo">pal.</div><div class="tagline">Your English-speaking friend</div></div>
+    <div class="section-label">Choose your friend</div>
+    <div class="character-grid">${chars}</div>
+    <div class="input-group"><label>Your name</label><input id="name-input" type="text" placeholder="e.g. Soyeon" value="${esc(state.userName)}" maxlength="20"/></div>
+    <button class="btn-primary" id="start-btn" ${!state.selectedChar?'disabled':''}>Start chatting →</button>`;
+}
+
+function renderHome() {
+  const char = CHARACTERS.find(c=>c.id===state.selectedChar);
+  const chips = state.memory.topics.length>0 ? `
+    <div class="section-label" style="margin-top:20px">What ${char.name} remembers</div>
+    <div class="memory-chips">${state.memory.topics.map(t=>`<div class="chip"><span>💬</span>${esc(t.slice(0,30))}${t.length>30?'…':''}</div>`).join('')}</div>` : '';
+  return `
+    <div class="home-top">
+      <div class="greeting">Good day,<strong>${esc(state.userName)||'friend'} 👋</strong></div>
+      <div class="streak-pill">🔥 ${state.streak} day streak</div>
+    </div>
+    <div class="char-hero">
+      <div class="hero-avatar">${char.emoji}<div class="online-dot"></div></div>
+      <h2>${char.name}</h2>
+      <div class="char-meta">${char.nationality} · ${char.tagline}</div>
+      <div class="daily-message">"${esc(char.dailyMsg)}"<span>Today's nudge 💌</span></div>
+      <button class="call-btn" id="call-btn">📞 &nbsp;Call ${char.name}</button>
+    </div>
+    ${chips}`;
+}
+
+function renderCall() {
+  const char = CHARACTERS.find(c=>c.id===state.selectedChar);
+  const msgs = state.messages.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}">${esc(m.content)}</div>`).join('');
+  const thinking = state.loading ? `<div class="msg ai thinking"><span class="spinner"></span> &nbsp;typing...</div>` : '';
+  return `
+    <div class="call-screen">
+      <div class="call-top">
+        <div class="call-status">On a call</div>
+        <div class="call-avatar">
+          <div class="pulse-ring"></div><div class="pulse-ring"></div><div class="pulse-ring"></div>
+          ${char.emoji}
+        </div>
+        <div class="call-name">${char.name}</div>
+        <div class="call-timer" id="call-timer">${fmt(state.sessionDuration)}</div>
+      </div>
+      <div class="transcript" id="transcript">${msgs}${thinking}</div>
+      <div class="call-actions">
+        <div class="text-input-row" style="flex:1">
+          <input id="msg-input" type="text" placeholder="Type your message…" value="${esc(inputValue)}"/>
+          <button class="icon-btn send" id="send-btn">➤</button>
+        </div>
+        <button class="icon-btn end" id="end-btn" title="End call">✕</button>
+      </div>
+    </div>`;
+}
+
+function renderFeedback() {
+  const char = CHARACTERS.find(c=>c.id===state.selectedChar);
+  const msgCount = state.messages.filter(m=>m.role==='user').length;
+  if(state.loading) return `
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
+      <div style="font-size:36px">✨</div>
+      <div style="font-family:'Instrument Serif',serif;font-size:22px">Reviewing your chat…</div>
+      <div style="color:var(--muted);font-size:14px">Just a moment!</div>
+      <div class="spinner" style="width:24px;height:24px;border-width:3px;margin-top:8px"></div>
+    </div>`;
+  const fb = state.feedback||{};
+  const corrections = (fb.corrections||[]).map(c=>`
+    <div class="correction-item">
+      <div class="original">✗ ${esc(c.original)}</div>
+      <div class="improved">✓ ${esc(c.improved)}</div>
+    </div>`).join('')||`<div style="color:var(--green);font-size:14px">No corrections needed! 🎉 Great job.</div>`;
+  return `
+    <div class="scroll-area">
+      <div class="feedback-header">
+        <div class="icon">🎉</div>
+        <h2>Great chat with ${char.name}!</h2>
+        <p>Here's a quick recap</p>
+      </div>
+      <div class="session-stats">
+        <div class="stat-item"><div class="val">${fmt(state.sessionDuration)}</div><div class="lbl">Time talking</div></div>
+        <div class="stat-item"><div class="val">${msgCount}</div><div class="lbl">Messages sent</div></div>
+      </div>
+      ${fb.highlight?`<div class="feedback-card" style="border-color:rgba(94,255,160,0.3)"><h4>⭐ What you did great</h4><div class="tip-text">${esc(fb.highlight)}</div></div>`:''}
+      <div class="feedback-card"><h4>💬 Natural expressions</h4>${corrections}</div>
+      <div class="feedback-card" style="margin-bottom:20px"><h4>💡 Today's tip</h4><div class="tip-text">${esc(fb.tip||'Keep chatting every day!')}</div></div>
+      <button class="btn-primary" id="home-btn">Back to ${char.name} →</button>
+    </div>`;
+}
+
+function attachListeners() {
+  document.querySelectorAll('.character-card').forEach(c=>{
+    c.addEventListener('click',()=>{ state.selectedChar=c.dataset.char; render(); });
+  });
+  const ni=document.getElementById('name-input');
+  if(ni){ ni.addEventListener('input',e=>{state.userName=e.target.value;}); ni.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('start-btn')?.click();}); }
+  const sb=document.getElementById('start-btn');
+  if(sb) sb.addEventListener('click',()=>{ if(state.selectedChar){ state.screen='home'; render(); } });
+  const cb=document.getElementById('call-btn');
+  if(cb) cb.addEventListener('click',startCall);
+  const mi=document.getElementById('msg-input');
+  if(mi){
+    mi.addEventListener('input',e=>{inputValue=e.target.value;});
+    mi.addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage();});
+    setTimeout(()=>mi.focus(),50);
+    const t=document.getElementById('transcript'); if(t) t.scrollTop=t.scrollHeight;
+  }
+  const send=document.getElementById('send-btn'); if(send) send.addEventListener('click',sendMessage);
+  const end=document.getElementById('end-btn'); if(end) end.addEventListener('click',endCall);
+  const hb=document.getElementById('home-btn'); if(hb) hb.addEventListener('click',goHome);
+}
+
+render();
+</script>
+</body>
+</html>
